@@ -44,6 +44,7 @@ class Config:
 
     gemini_api_key: str
     gemini_model: str
+    gemini_fallback_model: str
     max_input_length: int
     max_output_tokens: int
     rate_limit_per_minute: int
@@ -64,7 +65,8 @@ class Config:
 
         return cls(
             gemini_api_key=os.environ.get("GEMINI_API_KEY", "").strip(),
-            gemini_model=os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.8-flash",
+            gemini_model=os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.7-flash",
+            gemini_fallback_model=os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip(),
             max_input_length=_parse_int("MAX_INPUT_LENGTH", 12000, minimum=1),
             max_output_tokens=_parse_int("MAX_OUTPUT_TOKENS", 8192, minimum=64),
             rate_limit_per_minute=_parse_int("RATE_LIMIT_PER_MINUTE", 10, minimum=1),

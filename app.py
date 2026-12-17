@@ -198,6 +198,12 @@ def _is_quota_error(exc: genai_errors.APIError) -> bool:
     return code == 429 or "RESOURCE_EXHAUSTED" in status or "QUOTA" in message
 
 
+def _is_overloaded_error(exc: genai_errors.APIError) -> bool:
+    code = getattr(exc, "code", None)
+    status = str(getattr(exc, "status", "") or "").upper()
+    return code == 503 or "UNAVAILABLE" in status
+
+
 def _is_timeout_error(exc: Exception) -> bool:
     if isinstance(exc, TimeoutError):
         return True
@@ -300,17 +306,42 @@ def create_app(
                 max_output_tokens=cfg.max_output_tokens,
                 temperature=cfg.gemini_temperature,
             )
-            gemini_response = client.models.generate_content(
-                model=cfg.gemini_model,
-                contents=question,
-                config=gen_config,
-            )
+            try:
+                gemini_response = client.models.generate_content(
+                    model=cfg.gemini_model,
+                    contents=question,
+                    config=gen_config,
+                )
+            except genai_errors.APIError as exc:
+                if (
+                    _is_overloaded_error(exc)
+                    and cfg.gemini_fallback_model
+                    and cfg.gemini_fallback_model != cfg.gemini_model
+                ):
+                    logger.warning(
+                        "Primary model %s returned 503; retrying with fallback %s",
+                        cfg.gemini_model,
+                        cfg.gemini_fallback_model,
+                    )
+                    gemini_response = client.models.generate_content(
+                        model=cfg.gemini_fallback_model,
+                        contents=question,
+                        config=gen_config,
+                    )
+                else:
+                    raise
         except genai_errors.APIError as exc:
             if _is_quota_error(exc):
                 logger.warning("GET /ask status=429 reason=gemini_quota_exhausted")
                 return _plain_response(
                     "Error: Gemini API free-tier quota exhausted. Please try again later.\n",
                     status=429,
+                )
+            if _is_overloaded_error(exc):
+                logger.warning("GET /ask status=503 reason=gemini_overloaded")
+                return _plain_response(
+                    "Error: Gemini model is temporarily overloaded. Please try again.\n",
+                    status=503,
                 )
             code = getattr(exc, "code", None)
             if code in (408, 504):

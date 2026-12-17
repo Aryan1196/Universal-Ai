@@ -15,7 +15,8 @@ from config import Config
 def _make_config(tmp_path, **overrides) -> Config:
     defaults = dict(
         gemini_api_key="test-key-never-real",
-        gemini_model="gemini-3.8-flash",
+        gemini_model="gemini-3.7-flash",
+        gemini_fallback_model="gemini-3.5-flash-lite",
         max_input_length=12000,
         max_output_tokens=8192,
         rate_limit_per_minute=10,
@@ -56,7 +57,7 @@ def test_root_and_health_endpoints_do_not_call_gemini(tmp_path) -> None:
     health_res = test_client.get("/health")
     assert health_res.status_code == 200
     assert health_res.get_json()["status"] == "ok"
-    assert health_res.get_json()["model"] == "gemini-3.8-flash"
+    assert health_res.get_json()["model"] == "gemini-3.7-flash"
     client.models.generate_content.assert_not_called()
 
 
@@ -113,7 +114,7 @@ def test_ask_supports_special_characters_and_multiline_questions(tmp_path) -> No
     assert "7" in res.get_data(as_text=True)
     call_kwargs = client.models.generate_content.call_args.kwargs
     assert call_kwargs["contents"] == query
-    assert call_kwargs["model"] == "gemini-3.8-flash"
+    assert call_kwargs["model"] == "gemini-3.7-flash"
 
 
 def test_ask_supports_theory_and_general_purpose_questions(tmp_path) -> None:
@@ -205,6 +206,26 @@ def test_ask_handles_timeout_error(tmp_path) -> None:
     res = app.test_client().get("/ask", query_string={"q": "ls"})
     assert res.status_code == 504
     assert "timed out" in res.get_data(as_text=True).lower()
+
+
+def test_ask_falls_back_on_503_overload_and_returns_503_if_all_overloaded(tmp_path) -> None:
+    overloaded = genai_errors.APIError(
+        503, {"error": {"message": "High demand", "status": "UNAVAILABLE"}}, None
+    )
+    client = MagicMock()
+    client.models.generate_content.side_effect = [overloaded, _mock_response("pwd")]
+    app = create_app(config=_make_config(tmp_path), genai_client=client)
+    res = app.test_client().get("/ask", query_string={"q": "pwd"})
+    assert res.status_code == 200
+    assert res.get_data(as_text=True) == "pwd\n"
+    assert client.models.generate_content.call_count == 2
+
+    client_all_503 = MagicMock()
+    client_all_503.models.generate_content.side_effect = overloaded
+    app_503 = create_app(config=_make_config(tmp_path), genai_client=client_all_503)
+    res_503 = app_503.test_client().get("/ask", query_string={"q": "pwd"})
+    assert res_503.status_code == 503
+    assert "overloaded" in res_503.get_data(as_text=True).lower()
 
 
 def test_per_ip_rate_limit_and_proxy_fix(tmp_path) -> None:
