@@ -15,8 +15,8 @@ from config import Config
 def _make_config(tmp_path, **overrides) -> Config:
     defaults = dict(
         gemini_api_key="test-key-never-real",
-        gemini_model="gemini-3.7-flash",
-        gemini_fallback_model="gemini-3.5-flash-lite",
+        gemini_model="gemini-3.5-flash-lite",
+        gemini_fallback_model="gemini-3.7-flash",
         max_input_length=12000,
         max_output_tokens=8192,
         rate_limit_per_minute=10,
@@ -57,7 +57,7 @@ def test_root_and_health_endpoints_do_not_call_gemini(tmp_path) -> None:
     health_res = test_client.get("/health")
     assert health_res.status_code == 200
     assert health_res.get_json()["status"] == "ok"
-    assert health_res.get_json()["model"] == "gemini-3.7-flash"
+    assert health_res.get_json()["model"] == "gemini-3.5-flash-lite"
     client.models.generate_content.assert_not_called()
 
 
@@ -114,7 +114,7 @@ def test_ask_supports_special_characters_and_multiline_questions(tmp_path) -> No
     assert "7" in res.get_data(as_text=True)
     call_kwargs = client.models.generate_content.call_args.kwargs
     assert call_kwargs["contents"] == query
-    assert call_kwargs["model"] == "gemini-3.7-flash"
+    assert call_kwargs["model"] == "gemini-3.5-flash-lite"
 
 
 def test_ask_supports_theory_and_general_purpose_questions(tmp_path) -> None:
@@ -202,7 +202,7 @@ def test_ask_handles_gemini_api_error_without_leaking_secrets(tmp_path) -> None:
 def test_ask_handles_timeout_error(tmp_path) -> None:
     client = MagicMock()
     client.models.generate_content.side_effect = TimeoutError("Timed out")
-    app = create_app(config=_make_config(tmp_path), genai_client=client)
+    app = create_app(config=_make_config(tmp_path, gemini_fallback_model=""), genai_client=client)
     res = app.test_client().get("/ask", query_string={"q": "ls"})
     assert res.status_code == 504
     assert "timed out" in res.get_data(as_text=True).lower()

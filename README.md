@@ -12,7 +12,7 @@ Ask a question -> copy the returned command block -> paste it into Bash -> get a
   - Practical coding, Linux, shell, OS, and pthreads -> strict command-only blocks (no Markdown fences or filler prose).
   - Output tracing -> predicted output(s), explicitly calling out `vfork()` undefined behavior where applicable.
   - Theory, math, and general-purpose questions -> concise UTF-8 plain-text answers.
-- **Configurable Gemini model**: Uses `gemini-3.7-flash` (with optional `gemini-3.5-flash-lite` fallback on transient `503` overload) via `GEMINI_MODEL`.
+- **Configurable Gemini model**: Uses `gemini-3.5-flash-lite` (with optional `gemini-3.7-flash` fallback on transient overload/timeout) via `GEMINI_MODEL`.
 - **Security & abuse protection**: Server-side API key only, per-IP rate limiting (`Flask-Limiter` with `ProxyFix`), global daily request cap, input length caps, output truncation & unclosed-heredoc detection, timeouts, and `Cache-Control: no-store`.
 
 ## Project Structure
@@ -106,8 +106,8 @@ curl.exe -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Wri
 | Variable | Default | Description |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | *(required)* | Google AI Studio / Gemini API key stored securely on server |
-| `GEMINI_MODEL` | `gemini-3.7-flash` | Gemini model identifier |
-| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Optional free-tier Flash fallback used only on `503` overload |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model identifier |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.7-flash` | Optional free-tier Flash fallback used on `503` overload or timeout |
 | `MAX_INPUT_LENGTH` | `12000` | Maximum allowed length of `q` in characters |
 | `MAX_OUTPUT_TOKENS` | `8192` | Maximum output tokens per Gemini request |
 | `RATE_LIMIT_PER_MINUTE` | `10` | Per-IP requests allowed per minute on `/ask` |

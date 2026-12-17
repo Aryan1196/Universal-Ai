@@ -54,7 +54,7 @@ When creating multiple files or directories, check all target files in the guard
 - Write clean, standard undergraduate-level programs with no race conditions, deadlocks, or missing error checks.
 - Respect exact filenames, buffer sizes, iteration counts, number ranges, and synchronization rules stated in the prompt.
 7. Process management & indefinite loops:
-- When demonstrating background processes, zombies, orphans, or process inspection with `ps`, run the binary in the background (`./prog &`), capture its actual PID (`pid=$!`), sleep briefly (`sleep 1`) to allow process creation, run `ps` targeting that PID/process, and safely clean up (`kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null`).
+- When demonstrating background processes, zombies, orphans, or process inspection with `ps`, run the binary in the background (`./prog &`), capture its actual PID (`parent_pid=$!`), sleep briefly (`sleep 1`) to allow process creation, find any child PID with `child_pid=$(pgrep -P "$parent_pid" | head -n 1)` (never assume `$!` is the child PID), run `ps` targeting those PIDs, and safely clean up (`kill "$child_pid" "$parent_pid" 2>/dev/null; wait "$parent_pid" 2>/dev/null`).
 - Never invent or hardcode PIDs. Never terminate unrelated processes. Avoid indefinite blocking.
 8. Never use `sudo` or attempt to bypass OS permissions. If a task strictly requires missing tools or root privileges, output a brief plain-text explanation instead of unsafe commands.
 

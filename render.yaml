@@ -12,9 +12,9 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-3.7-flash
-      - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.7-flash
       - key: MAX_INPUT_LENGTH
         value: "12000"
       - key: MAX_OUTPUT_TOKENS
@@ -26,7 +26,7 @@ services:
       - key: GLOBAL_DAILY_REQUEST_LIMIT
         value: "100"
       - key: REQUEST_TIMEOUT_SECONDS
-        value: "30"
+        value: "45"
       - key: TRUSTED_PROXY_COUNT
         value: "1"
       - key: WEB_CONCURRENCY

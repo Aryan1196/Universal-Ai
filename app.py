@@ -316,15 +316,20 @@ def create_app(
                     contents=question,
                     config=gen_config,
                 )
-            except genai_errors.APIError as exc:
-                if (
-                    _is_overloaded_error(exc)
-                    and cfg.gemini_fallback_model
+            except Exception as exc:
+                should_fallback = (
+                    cfg.gemini_fallback_model
                     and cfg.gemini_fallback_model != cfg.gemini_model
-                ):
+                    and (
+                        (isinstance(exc, genai_errors.APIError) and _is_overloaded_error(exc))
+                        or _is_timeout_error(exc)
+                    )
+                )
+                if should_fallback:
                     logger.warning(
-                        "Primary model %s returned 503; retrying with fallback %s",
+                        "Primary model %s failed (%s); retrying with fallback %s",
                         cfg.gemini_model,
+                        type(exc).__name__,
                         cfg.gemini_fallback_model,
                     )
                     gemini_response = client.models.generate_content(
