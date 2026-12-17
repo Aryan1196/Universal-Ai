@@ -26,6 +26,8 @@ services:
       - key: GLOBAL_DAILY_REQUEST_LIMIT
         value: "100"
       - key: REQUEST_TIMEOUT_SECONDS
-        value: "60"
+        value: "30"
       - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: WEB_CONCURRENCY
         value: "1"

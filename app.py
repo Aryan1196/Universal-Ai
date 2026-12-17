@@ -249,9 +249,13 @@ def create_app(
             return client_holder["client"]
         with client_lock:
             if client_holder["client"] is None:
+                retry_attempts = 1 if cfg.gemini_fallback_model else 2
                 client_holder["client"] = genai.Client(
                     api_key=cfg.gemini_api_key,
-                    http_options=types.HttpOptions(timeout=cfg.request_timeout_seconds * 1000),
+                    http_options=types.HttpOptions(
+                        timeout=cfg.request_timeout_seconds * 1000,
+                        retry_options=types.HttpRetryOptions(attempts=retry_attempts),
+                    ),
                 )
         return client_holder["client"]
 
