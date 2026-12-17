@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: universal-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --timeout 120 app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.10.11"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: MAX_INPUT_LENGTH
+        value: "12000"
+      - key: MAX_OUTPUT_TOKENS
+        value: "8192"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "10"
+      - key: RATE_LIMIT_PER_DAY
+        value: "100"
+      - key: GLOBAL_DAILY_REQUEST_LIMIT
+        value: "100"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "60"
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
