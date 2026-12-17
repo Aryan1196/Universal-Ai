@@ -90,15 +90,15 @@ pytest -v
 Linux / macOS (Bash):
 
 ```bash
-curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork to create a child process"
-curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a shell script to check whether a number is even or odd"
-curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Create a directory hierarchy DPOS_Regdno/DPOSass1/dir1"
+curl -G "https://<renderurl>.onrender.com/ask" --data-urlencode "q=Write a C program using fork to create a child process"
+curl -G "https://<renderurl>.onrender.com/ask" --data-urlencode "q=Write a shell script to check whether a number is even or odd"
+curl -G "https://<renderurl>.onrender.com/ask" --data-urlencode "q=Create a directory hierarchy DPOS_Regdno/DPOSass1/dir1"
 ```
 
 Windows PowerShell (`curl` is an alias for `Invoke-WebRequest`, so use `curl.exe`):
 
 ```powershell
-curl.exe -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
+curl.exe -G "<renderurl>.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
 ```
 
 ## Environment Variables
@@ -137,5 +137,5 @@ curl.exe -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Wri
 5. After deployment completes, test your assigned Render URL (currently `https://universal-ai-0ngd.onrender.com`):
 
 ```bash
-curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
+curl -G "https://<renderurl>.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
 ```
