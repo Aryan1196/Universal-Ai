@@ -87,10 +87,18 @@ pytest -v
 
 ### Usage Examples
 
+Linux / macOS (Bash):
+
 ```bash
-curl -G "https://<your-render-app>.onrender.com/ask" --data-urlencode "q=Write a C program using fork to create a child process"
-curl -G "https://<your-render-app>.onrender.com/ask" --data-urlencode "q=Write a shell script to check whether a number is even or odd"
-curl -G "https://<your-render-app>.onrender.com/ask" --data-urlencode "q=Create a directory hierarchy DPOS_Regdno/DPOSass1/dir1"
+curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork to create a child process"
+curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a shell script to check whether a number is even or odd"
+curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Create a directory hierarchy DPOS_Regdno/DPOSass1/dir1"
+```
+
+Windows PowerShell (`curl` is an alias for `Invoke-WebRequest`, so use `curl.exe`):
+
+```powershell
+curl.exe -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
 ```
 
 ## Environment Variables
@@ -126,8 +134,8 @@ curl -G "https://<your-render-app>.onrender.com/ask" --data-urlencode "q=Create 
    - Health check path: `/health`
    - Plan: `free`
 4. When prompted for `GEMINI_API_KEY` (`sync: false` in `render.yaml`), paste your Google AI Studio API key in Render's **Environment Variables** settings.
-5. After deployment completes, copy the actual Render-assigned URL (for example `https://universal-ai-xxxx.onrender.com`) and test it with:
+5. After deployment completes, test your assigned Render URL (currently `https://universal-ai-0ngd.onrender.com`):
 
 ```bash
-curl -G "https://<your-actual-render-url>.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
+curl -G "https://universal-ai-0ngd.onrender.com/ask" --data-urlencode "q=Write a C program using fork"
 ```
